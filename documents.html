@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>PDUAM Document Records</title>
+
+<style>
+  :root {
+    --navy: #003366;
+    --blue: #0b57d0;
+    --line: #d1d9e6;
+    --bg: #eef2f5;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--bg);
+    color: #222;
+    min-height: 100vh;
+  }
+
+  /* ---------- Header ---------- */
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 20px;
+    background: #fff;
+    border-bottom: 3px solid var(--navy);
+  }
+  .header img.logo {
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    box-shadow: 0 4px 8px rgba(0,0,0,.1);
+  }
+  .header h1 {
+    margin: 0;
+    font-size: 20px;
+    color: var(--navy);
+    flex: 1;
+  }
+  .header-actions { display: flex; gap: 8px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 9px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    color: #333;
+    font-size: 14px; font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .btn:hover { background: #f3f8ff; border-color: #aac8e8; }
+  .btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .btn-primary:hover { background: #0847aa; border-color: #0847aa; }
+
+  /* ---------- App layout ---------- */
+  #app { display: none; }
+  .layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 16px;
+    padding: 16px 20px 20px;
+    height: calc(100vh - 83px);
+    min-height: 520px;
+  }
+
+  .sidebar {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,.06);
+    padding: 12px;
+    overflow-y: auto;
+  }
+  .group-label {
+    margin: 10px 8px 6px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #6b7a90;
+  }
+  .group-label:first-child { margin-top: 2px; }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%;
+    padding: 11px 12px;
+    margin-bottom: 6px;
+    border: 1px solid #dde5ef;
+    border-radius: 10px;
+    background: #fff;
+    color: #333;
+    font: inherit; font-size: 14px;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all .15s ease-in-out;
+  }
+  .nav-item:hover { background: #f3f8ff; border-color: #aac8e8; }
+  .nav-item.active {
+    background: #e8f0fe;
+    border-color: var(--blue);
+    color: var(--navy);
+    font-weight: 700;
+  }
+  .nav-item img { width: 22px; height: 22px; flex-shrink: 0; }
+  .nav-item .ext { margin-left: auto; color: #8a97a8; font-size: 13px; }
+
+  .viewer {
+    display: flex; flex-direction: column;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,.06);
+    overflow: hidden;
+    min-height: 0;
+  }
+  .viewer-bar {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px;
+    background: linear-gradient(145deg, #fff 0%, #f0f4f8 100%);
+    border-bottom: 1px solid var(--line);
+  }
+  .viewer-title {
+    flex: 1;
+    font-weight: 700; color: var(--navy);
+    font-size: 16px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .viewer-body { position: relative; flex: 1; min-height: 0; background: #fafcff; }
+  .viewer-body iframe {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    border: 0;
+  }
+  .hint {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px; text-align: center; color: #667489;
+    pointer-events: none;
+  }
+  .viewer-note {
+    padding: 8px 14px;
+    font-size: 12.5px; color: #667489;
+    border-top: 1px solid var(--line);
+    background: #fff;
+  }
+
+  /* ---------- Password gate ---------- */
+  .gate {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.45);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px; z-index: 9999;
+  }
+  .gate-card {
+    width: 100%; max-width: 380px;
+    background: #fff;
+    border: 1px solid #d7e0ea;
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.18);
+  }
+  .gate-card h2 { margin: 0 0 8px; color: var(--navy); font-size: 22px; }
+  .gate-card p { margin: 0 0 14px; color: #555; line-height: 1.5; }
+  .gate-card input {
+    width: 100%; padding: 12px;
+    border: 1px solid #c9d3e1; border-radius: 10px;
+    font-size: 14px;
+  }
+  .gate-actions { display: flex; gap: 10px; margin-top: 14px; }
+  .gate-actions .btn { flex: 1; justify-content: center; }
+  .gate-error { margin-top: 10px; min-height: 18px; color: #b3261e; font-size: 13px; }
+
+  /* ---------- Mobile ---------- */
+  @media (max-width: 800px) {
+    .header { padding: 10px 12px; }
+    .header h1 { font-size: 16px; }
+    .layout {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto 1fr;
+      height: auto;
+      padding: 10px 12px 14px;
+    }
+    .sidebar { display: flex; gap: 8px; overflow-x: auto; padding: 10px; }
+    .group-label { display: none; }
+    .nav-item { width: auto; white-space: nowrap; margin: 0; flex-shrink: 0; }
+    .viewer { height: 75vh; }
+    .btn .label { display: none; }
+  }
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <img src="pduam_logo_circular.png" alt="PDUAM Logo" class="logo">
+  <h1>PDUAM Document Records</h1>
+  <div class="header-actions" id="headerActions" style="display:none">
+    <a class="btn" href="index.html">← <span class="label">Office Suite</span></a>
+    <button class="btn" type="button" onclick="lockPage()">🔒 <span class="label">Lock</span></button>
+  </div>
+</div>
+
+<div id="app">
+  <div class="layout">
+    <nav class="sidebar" id="nav" aria-label="Documents"></nav>
+
+    <section class="viewer">
+      <div class="viewer-bar">
+        <div class="viewer-title" id="viewerTitle">Select a record</div>
+        <a class="btn btn-primary" id="openNew" href="#" target="_blank" rel="noopener noreferrer" style="display:none">
+          Open in new tab ↗
+        </a>
+      </div>
+      <div class="viewer-body" id="viewerBody">
+        <div class="hint" id="hint">Choose a record from the list to view it here.</div>
+      </div>
+      <div class="viewer-note">
+        If a sheet shows “You need access”, sign in with your authorised Google account, or use “Open in new tab”.
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Password gate -->
+<div class="gate" id="gate">
+  <form class="gate-card" onsubmit="return unlock(event)">
+    <h2>Protected Access</h2>
+    <p>Enter password to view document records.</p>
+    <input id="pw" type="password" placeholder="Password" autocomplete="off" autofocus>
+    <div class="gate-actions">
+      <button class="btn btn-primary" type="submit">Open</button>
+      <a class="btn" href="index.html">Back</a>
+    </div>
+    <div class="gate-error" id="gateError"></div>
+  </form>
+</div>
+
+<script>
+  /*
+   * PASSWORD
+   * Only a SHA-256 hash is stored here, not the password itself.
+   * To change the password, open this page, press F12, paste into the Console:
+   *
+   *   crypto.subtle.digest('SHA-256', new TextEncoder().encode('NEW_PASSWORD'))
+   *     .then(b => console.log([...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join('')))
+   *
+   * and replace PASSWORD_HASH below with the printed value.
+   */
+  const PASSWORD_HASH = "b44e84fc8d194d5c2d33406fd470a7610dad3bf5993b2d0192d19d59af9483ce";
+
+  const SHEET_ICON  = "https://www.gstatic.com/images/icons/material/product/1x/sheets_2026_32dp.png";
+  const FOLDER_ICON = "https://cdn-icons-png.flaticon.com/512/3767/3767084.png";
+
+  const sheet = (id, gid) => ({
+    open:  `https://docs.google.com/spreadsheets/d/${id}/edit?gid=${gid}#gid=${gid}`,
+    embed: `https://docs.google.com/spreadsheets/d/${id}/edit?gid=${gid}&rm=minimal`
+  });
+
+  const GROUPS = [
+    {
+      label: "Records",
+      items: [
+        { title: "Received Document", icon: SHEET_ICON,
+          ...sheet("1Ves4lPHmItJ_CcXB_Ajzl3NITJYN-QLKrgbKZU8SWdY", 0) },
+
+        { title: "Common Course Question Paper Submission", icon: SHEET_ICON,
+          ...sheet("1KfvFz7R-uBK4zmaFRtZyiceB6D9DiBi_2ooxcUtHJEw", 0) },
+
+        { title: "Faculty Duty Ex-Change Responses", icon: SHEET_ICON,
+          ...sheet("1aLx535FZDYnuFXHiF_-wCTkHqC9knzRLAE3RwEIh4K4", 1306882521) },
+
+        { title: "Sheet1", icon: SHEET_ICON,
+          ...sheet("1_L57_CmDvFRWNtIA3zA31aUainAQXlONN6SBReis_Sk", 0) },
+
+        { title: "Uploaded Files (Drive folder)", icon: FOLDER_ICON,
+          open:  "https://drive.google.com/drive/folders/1nNccOV884aSGRCGEQjq-ApPSTvYD_NOy",
+          embed: "https://drive.google.com/embeddedfolderview?id=1nNccOV884aSGRCGEQjq-ApPSTvYD_NOy#list" }
+      ]
+    },
+    {
+      label: "Submission links (open in new tab)",
+      items: [
+        { title: "Uploader Link", icon: FOLDER_ICON, external: true,
+          open: "https://script.google.com/macros/s/AKfycbzuGzBryyifR-UPUiYkmjlwTuwJlCjdOFGYcbg6XsIsvah7QhTysMlS_WAvSRwAOdbd7A/exec" },
+
+        { title: "Common Course Question Submission", icon: FOLDER_ICON, external: true,
+          open: "https://script.google.com/macros/s/AKfycbw24sLnG3Kk2ZqRVnwO2gu37irUvT6XDGOdFEDDCaVBjlneg-TSI13wO_LBEom-qJ6i/exec" }
+      ]
+    }
+  ];
+
+  /* ---------- helpers ---------- */
+  const $ = id => document.getElementById(id);
+
+  async function sha256(text) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function remember(on) {
+    try { on ? sessionStorage.setItem("pduam_docs_ok", "1") : sessionStorage.removeItem("pduam_docs_ok"); } catch (e) {}
+  }
+  function remembered() {
+    try { return sessionStorage.getItem("pduam_docs_ok") === "1"; } catch (e) { return false; }
+  }
+
+  /* ---------- unlock / lock ---------- */
+  async function unlock(e) {
+    e.preventDefault();
+    const entered = $("pw").value;
+    if ((await sha256(entered)) === PASSWORD_HASH) {
+      remember(true);
+      showApp();
+    } else {
+      $("gateError").textContent = "Incorrect password.";
+      $("pw").select();
+    }
+    return false;
+  }
+
+  function showApp() {
+    $("gate").style.display = "none";
+    $("app").style.display = "block";
+    $("headerActions").style.display = "flex";
+    $("pw").value = "";
+    buildNav();
+  }
+
+  function lockPage() {
+    remember(false);
+    $("viewerBody").innerHTML = '<div class="hint" id="hint">Choose a record from the list to view it here.</div>';
+    $("nav").innerHTML = "";
+    $("app").style.display = "none";
+    $("headerActions").style.display = "none";
+    $("gate").style.display = "flex";
+    $("gateError").textContent = "";
+    $("pw").focus();
+  }
+
+  /* ---------- navigation ---------- */
+  function buildNav() {
+    const nav = $("nav");
+    nav.innerHTML = "";
+
+    GROUPS.forEach(group => {
+      const label = document.createElement("div");
+      label.className = "group-label";
+      label.textContent = group.label;
+      nav.appendChild(label);
+
+      group.items.forEach(item => {
+        const el = document.createElement(item.external ? "a" : "button");
+        el.className = "nav-item";
+        if (item.external) {
+          el.href = item.open;
+          el.target = "_blank";
+          el.rel = "noopener noreferrer";
+        } else {
+          el.type = "button";
+          el.onclick = () => selectItem(item, el);
+        }
+        el.innerHTML = `<img alt="" src="${item.icon}"><span></span>` +
+                       (item.external ? '<span class="ext">↗</span>' : "");
+        el.querySelector("span").textContent = item.title;
+        nav.appendChild(el);
+      });
+    });
+  }
+
+  function selectItem(item, el) {
+    document.querySelectorAll(".nav-item.active").forEach(n => n.classList.remove("active"));
+    el.classList.add("active");
+
+    $("viewerTitle").textContent = item.title;
+    const openNew = $("openNew");
+    openNew.href = item.open;
+    openNew.style.display = "inline-flex";
+
+    const body = $("viewerBody");
+    body.innerHTML = "";
+    const frame = document.createElement("iframe");
+    frame.src = item.embed;
+    frame.title = item.title;
+    frame.loading = "lazy";
+    body.appendChild(frame);
+  }
+
+  if (remembered()) showApp();
+</script>
+
+</body>
+</html>
